@@ -174,6 +174,25 @@ export class ShipmentRepository {
       where: { trackingInterno },
     });
   }
+  
+  // NUEVO: rastreo público por número de guía; solo campos sin datos personales
+  async findPublicTracking(trackingInterno: string) {
+    return this.prisma.envio.findUnique({
+      where: { trackingInterno },
+      select: {
+        trackingInterno: true,
+        estado: true,
+        fechaEntregaEstimada: true,
+        fechaEntregaReal: true,
+        sucursalOrigen: { select: { nombre: true } },
+        sucursalDestino: { select: { nombre: true } },
+        eventosTracking: {
+          select: { estado: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+  }
 
   /** clienteId en el filtro es el control de ownership (igual que Orders: 404, no 403, si no coincide). */
   async findByPedidoIdForClient(pedidoId: string, clienteId: string) {

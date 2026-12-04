@@ -28,10 +28,13 @@ import { TransferController } from './controllers/transfer.controller';
 import { DeliveryController } from './controllers/delivery.controller';
 import { LogisticsOpsController } from './controllers/logistics-ops.controller';
 
+import { PublicTrackingController } from './controllers/public-tracking.controller'; // NUEVO
+
 @Module({
   imports: [PrismaModule, SystemConfigModule],
   controllers: [
     ShipmentTrackingController,
+    PublicTrackingController, // NUEVO: rastreo público por guía
     ReceptionController,
     TransferController,
     DeliveryController,
