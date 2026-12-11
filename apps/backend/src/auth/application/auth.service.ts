@@ -93,7 +93,8 @@ export class AuthService {
   async login(dto: LoginDto, metadata: SessionMetadata = {}) {
     const user = await this.userRepository.findByEmailWithRoles(dto.email);
 
-    if (!user || !user.passwordHash) {
+    // CAMBIO: una cuenta desactivada o eliminada no puede iniciar sesión
+    if (!user || !user.passwordHash || !user.activo || user.deletedAt) {
       throw new UnauthorizedException('Credenciales inválidas.');
     }
 
