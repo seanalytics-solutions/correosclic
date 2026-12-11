@@ -6,12 +6,16 @@ import { UsersRepository } from '../../infrastructure/repositories/users.reposit
 
 import { UpdateMeDto } from '../dto/update-me.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
+import { DeleteAccountDto } from '../dto/delete-account.dto'; // NUEVO
 import { UserProfileDto } from '../dto/user-profile.dto';
 
 import { InvalidCurrentPasswordException } from '../../domain/exceptions/invalid-current-password.exception';
 import { PasswordNotSetException } from '../../domain/exceptions/password-not-set.exception';
 import { SamePasswordException } from '../../domain/exceptions/same-password.exception';
 import { UserNotFoundException } from '../../domain/exceptions/user-not-found.exception';
+import { AccountHasPendingOrdersException } from '../../domain/exceptions/account-has-pending-orders.exception'; // NUEVO
+import { AccountHasPendingSalesException } from '../../domain/exceptions/account-has-pending-sales.exception'; // NUEVO
+import { EmployeeAccountDeletionException } from '../../domain/exceptions/employee-account-deletion.exception'; // NUEVO
 
 @Injectable()
 export class UsersService {
@@ -83,5 +87,49 @@ export class UsersService {
     await this.usersRepository.updatePasswordHash(userId, passwordHash);
 
     return { message: 'Contraseña actualizada correctamente.' };
+  }
+
+  /**
+   * NUEVO: elimina (desactiva) la cuenta propia confirmando la contraseña.
+   * Orden: contraseña -> empleado -> pedidos del cliente -> ventas del vendedor.
+   */
+  async deleteMe(
+    userId: string,
+    dto: DeleteAccountDto,
+  ): Promise<{ message: string }> {
+    const user = await this.usersRepository.findPasswordHashById(userId);
+
+    if (!user) {
+      throw new UserNotFoundException();
+    }
+
+    if (!user.passwordHash) {
+      throw new PasswordNotSetException();
+    }
+
+    const correcta = await this.passwordService.compare(
+      dto.password,
+      user.passwordHash,
+    );
+
+    if (!correcta) {
+      throw new InvalidCurrentPasswordException();
+    }
+
+    if (await this.usersRepository.isActiveEmployee(userId)) {
+      throw new EmployeeAccountDeletionException();
+    }
+
+    if ((await this.usersRepository.countClientOrdersInProgress(userId)) > 0) {
+      throw new AccountHasPendingOrdersException();
+    }
+
+    if ((await this.usersRepository.countVendorPendingWork(userId)) > 0) {
+      throw new AccountHasPendingSalesException();
+    }
+
+    await this.usersRepository.deactivateAccount(userId);
+
+    return { message: 'Tu cuenta fue eliminada.' };
   }
 }

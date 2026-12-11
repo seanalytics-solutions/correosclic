@@ -2,6 +2,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Patch,
@@ -16,6 +17,7 @@ import { AuthenticatedUserDto } from '../../auth/dto/authenticated-user.dto';
 import { UsersService } from '../application/services/users.service';
 import { UpdateMeDto } from '../application/dto/update-me.dto';
 import { ChangePasswordDto } from '../application/dto/change-password.dto';
+import { DeleteAccountDto } from '../application/dto/delete-account.dto'; // NUEVO
 import { UserProfileDto } from '../application/dto/user-profile.dto';
 
 @Controller('users')
@@ -46,5 +48,15 @@ export class UsersController {
     @Body() dto: ChangePasswordDto,
   ): Promise<{ message: string }> {
     return this.usersService.changePassword(user.id, dto);
+  }
+
+  /** NUEVO: elimina (desactiva) la cuenta propia. Pide la contraseña en el body. */
+  @Delete('me')
+  @HttpCode(200)
+  deleteMe(
+    @CurrentUser() user: AuthenticatedUserDto,
+    @Body() dto: DeleteAccountDto,
+  ): Promise<{ message: string }> {
+    return this.usersService.deleteMe(user.id, dto);
   }
 }

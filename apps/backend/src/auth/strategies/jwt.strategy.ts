@@ -30,7 +30,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }): Promise<AuthenticatedUserDto> {
     const user = await this.userRepository.findByIdWithRoles(payload.sub);
 
-    if (!user) {
+    // CAMBIO: un token de una cuenta desactivada o eliminada deja de servir
+    if (!user || !user.activo || user.deletedAt) {
       throw new UnauthorizedException('Credenciales inválidas.');
     }
 
