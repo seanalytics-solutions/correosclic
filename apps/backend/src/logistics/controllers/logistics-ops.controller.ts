@@ -74,6 +74,18 @@ export class LogisticsOpsController {
     return this.shipmentRepository.findDispatchQueue(sucursalId);
   }
 
+  // NUEVO: traspasos que llegan a la sucursal, para confirmr su llegada
+  // con POST /logistics/transfers/:id/arrival (la web ya tiene ese hook listo)
+  @Get('branches/:sucursalId/incoming-transfers')
+  async incomingTransfers(
+    @CurrentUser() user: AuthenticatedUserDto,
+    @Param('sucursalId', ParseUUIDPipe) sucursalId: string,
+  ) {
+    await this.assertEmpleadoDeSucursal(user.id, sucursalId);
+
+    return this. shipmentRepository.findIncomingTransfers(sucursalId);
+  }
+
   @Post('shipments/:id/retry-planning')
   async retryPlanning(
     @CurrentUser() user: AuthenticatedUserDto,
