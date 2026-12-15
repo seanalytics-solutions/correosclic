@@ -255,6 +255,23 @@ export class ShipmentRepository {
     });
   }
 
+  async findIncomingTransfers(sucursalDestinoId: string) {
+    return this.prisma.transferenciaSucursal.findMany({
+      where: {
+        sucursalDestinoId,
+        fechaLlegada: null,
+        envio: { estado: EstadoEnvio.EN_TRANSITO },
+      },
+      select: {
+        id: true,
+        fechaSalida: true,
+        sucursalOrigen: { select: { nombre: true } },
+        envio: { select: { id: true, trackingInterno: true, } },
+      },
+      orderBy: { fechaSalida: 'asc' },
+      });
+  }
+
   /**
    * Transacción de la confirmación de recepción: crea RecepcionSucursal,
    * mueve el estado con un update condicionado (solo si sigue en
