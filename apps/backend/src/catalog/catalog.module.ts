@@ -18,13 +18,15 @@ import { ProductImageMapper } from './product-image/mappers/product-image.mapper
 import { ProductImageRepository } from './product-image/repositories/product-image.repository';
 import { ProductPublicationPolicy } from './domain/services/product-publication.policy';
 import { StorageModule } from '../storage/storage.module';
-
-
+import { PublicProductController } from './controllers/public-product.controller';
+// NUEVO
+import { PublicStoreController } from './controllers/public-store.controller';
 
 @Module({
   imports: [PrismaModule, StorageModule],
-  controllers: [CategoryController, ProductController],
-  
+  /*Se agrego el PublicProductController */
+  // CAMBIO: se agrego PublicStoreController
+  controllers: [CategoryController, ProductController, PublicProductController, PublicStoreController],
   providers: [
     CategoryService,
     ProductService,
