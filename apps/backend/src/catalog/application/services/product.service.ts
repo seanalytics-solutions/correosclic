@@ -155,6 +155,7 @@ export class ProductService {
     limit: number,
     search?: string,
     categoriaId?: string,
+    tiendaId?: string, // NUEVO
   ): Promise<PublicProductListResponseDto> {
     const pagina = Math.max(1, Math.trunc(page) || 1);
     const tamano = Math.min(100, Math.max(1, Math.trunc(limit) || 20));
@@ -164,6 +165,7 @@ export class ProductService {
       take: tamano,
       search,
       categoriaId,
+      tiendaId, // NUEVO
     });
 
     return {

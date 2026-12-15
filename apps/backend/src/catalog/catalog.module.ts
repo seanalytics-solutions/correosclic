@@ -19,11 +19,14 @@ import { ProductImageRepository } from './product-image/repositories/product-ima
 import { ProductPublicationPolicy } from './domain/services/product-publication.policy';
 import { StorageModule } from '../storage/storage.module';
 import { PublicProductController } from './controllers/public-product.controller';
+// NUEVO
+import { PublicStoreController } from './controllers/public-store.controller';
 
 @Module({
   imports: [PrismaModule, StorageModule],
   /*Se agrego el PublicProductController */
-  controllers: [CategoryController, ProductController, PublicProductController],
+  // CAMBIO: se agrego PublicStoreController
+  controllers: [CategoryController, ProductController, PublicProductController, PublicStoreController],
   providers: [
     CategoryService,
     ProductService,

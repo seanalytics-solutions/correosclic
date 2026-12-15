@@ -11,6 +11,8 @@ export class PublicProductController {
     @Query('limit') limit?: string,
     @Query('search') search?: string,
     @Query('categoriaId') categoriaId?: string,
+    // NUEVO: filtro opcional por tienda; si no se manda, todo funciona igual que antes
+    @Query('tiendaId', new ParseUUIDPipe({ optional: true })) tiendaId?: string,
   ) {
     const parsedPage = Number(page) > 0 ? Number(page) : 1;
     const parsedLimit = Number(limit) > 0 ? Number(limit) : 20;
@@ -20,6 +22,7 @@ export class PublicProductController {
       parsedLimit,
       search,
       categoriaId,
+      tiendaId, // NUEVO
     );
   }
 

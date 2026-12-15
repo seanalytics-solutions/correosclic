@@ -236,12 +236,14 @@ export class ProductRepository {
     take: number;
     search?: string;
     categoriaId?: string;
+    tiendaId?: string; // NUEVO
   }) {
     const where = {
       publicado: true,
       activo: true,
       tienda: { activa: true },
       ...(params.categoriaId && { categoriaId: params.categoriaId }),
+      ...(params.tiendaId && { tiendaId: params.tiendaId }), // NUEVO
       ...(params.search && {
         nombre: {
           contains: params.search,
