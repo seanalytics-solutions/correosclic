@@ -64,4 +64,42 @@ export class BranchRepository {
       },
     });
   }
+
+  // NUEVO: sucursales activas con sus datos publicos, para GET /logistics/branches
+  async findPublicBranches() {
+    const sucursales = await this.prisma.sucursal.findMany({
+      where: { activa: true },
+      orderBy: { nombre: 'asc' },
+      select: {
+        id: true,
+        codigo: true,
+        nombre: true,
+        telefono: true,
+        direccion: {
+          select: {
+            calle: true,
+            numeroExterior: true,
+            colonia: true,
+            direccionFormateada: true,
+            latitud: true,
+            longitud: true,
+            codigoPostal: { select: { codigo: true } },
+            ciudad: { select: { nombre: true } },
+            estadoProvincia: { select: { nombre: true } },
+          },
+        },
+      },
+    });
+
+    return sucursales.map(({ direccion, ...sucursal }) => ({
+      ...sucursal,
+      direccion:
+        direccion.direccionFormateada ??
+        `${direccion.calle} ${direccion.numeroExterior}${direccion.colonia ? `, ${direccion.colonia}` : ''}, ${direccion.ciudad.nombre}, ${direccion.estadoProvincia.nombre}, CP ${direccion.codigoPostal.codigo}`,
+      ciudad: direccion.ciudad.nombre,
+      estado: direccion.estadoProvincia.nombre,
+      latitud: Number(direccion.latitud),
+      longitud: Number(direccion.longitud),
+    }));
+  }
 }
