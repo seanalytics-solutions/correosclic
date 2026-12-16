@@ -30,6 +30,12 @@ export class AddressesController {
     return this.addressesService.list(user.id);
   }
 
+  // NUEVO: GET /api/addresses/postal-codes/:codigo -> { codigoPostal, ciudad, estado }
+  @Get('postal-codes/:codigo')
+  lookupPostalCode(@Param('codigo') codigo: string) {
+    return this.addressesService.lookupPostalCode(codigo);
+  }
+
   @Post()
   create(
     @CurrentUser() user: AuthenticatedUserDto,

@@ -26,6 +26,25 @@ export class AddressesService {
     return this.listByClient(client.id);
   }
 
+  // NUEVO: consulta un codigo postal para autollenar ciudad y estado en el formulario.
+  // Usa la misma busqueda y el mismo error que create(), asi la respuesta coincide con lo que pasaria al guardar.
+  async lookupPostalCode(codigoPostal: string) {
+    const codigo = codigoPostal.trim();
+    const encontrado = /^\d{5}$/.test(codigo)
+      ? await this.repository.findPostalCode(codigo)
+      : null;
+
+    if (!encontrado || encontrado.latitud === null || encontrado.longitud === null) {
+      throw new PostalCodeNotAvailableException(codigo);
+    }
+
+    return {
+      codigoPostal: codigo,
+      ciudad: encontrado.ciudad.nombre,
+      estado: encontrado.ciudad.estadoProvincia.nombre,
+    };
+  }
+
   async create(
     userId: string,
     dto: CreateAddressDto,
