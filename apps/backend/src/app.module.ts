@@ -17,6 +17,7 @@ import { IdempotencyModule } from './idempotency/idempotency.module';
 import { PaymentsModule } from './payments/payments.module';
 import { LogisticsModule } from './logistics/logistics.module';
 import { AddressesModule } from './addresses/addresses.module'; // Nuevo
+import { FavoritesModule } from './favorites/favorites.module'; // NUEVO
 import { UsersModule } from './users/users.module'; // NUEVO
 
 @Module({
@@ -41,6 +42,7 @@ import { UsersModule } from './users/users.module'; // NUEVO
     PaymentsModule,
     LogisticsModule,
     AddressesModule,
+    FavoritesModule, // NUEVO
     UsersModule,
   ],
 })
