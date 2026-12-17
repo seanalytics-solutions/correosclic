@@ -344,6 +344,7 @@ model Cliente {
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
   carrito             Carrito?
+  favoritos           Favorito[]
   usuario             Usuario             @relation(fields: [usuarioId], references: [id])
   direcciones         DireccionCliente[]
   pedidos             Pedido[]
@@ -486,6 +487,7 @@ model Producto {
   anchoCm       Decimal?           @db.Decimal(8, 2)
   largoCm       Decimal?           @db.Decimal(8, 2)
   categoria     Categoria          @relation(fields: [categoriaId], references: [id])
+  favoritos     Favorito[]
   tienda        Tienda             @relation(fields: [tiendaId], references: [id])
   imagenes      ProductoImagen[]
   variantes     ProductoVariante[]
@@ -602,6 +604,21 @@ model CarritoItem {
   @@index([carritoId])
   @@index([productoVarianteId])
   @@map("carritos_items")
+}
+
+/// Productos que el cliente marco con el corazon (app movil). Uno por cliente y producto.
+model Favorito {
+  id         String   @id @default(uuid()) @db.Uuid
+  clienteId  String   @db.Uuid
+  productoId String   @db.Uuid
+  createdAt  DateTime @default(now())
+  cliente    Cliente  @relation(fields: [clienteId], references: [id])
+  producto   Producto @relation(fields: [productoId], references: [id])
+
+  @@unique([clienteId, productoId])
+  @@index([clienteId])
+  @@index([productoId])
+  @@map("favoritos")
 }
 
 model Pedido {
