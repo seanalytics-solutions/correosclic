@@ -37,4 +37,10 @@ export class UpdateMeDto {
   })
   readonly telefono?: string | null;
 
+  // NUEVO: URL que devuelve POST /api/storage/uploads; null quita la foto
+  @IsOptional()
+  @IsString({ message: 'La foto debe ser una URL.' })
+  @MaxLength(500, { message: 'La URL de la foto no puede superar los 500 caracteres.' })
+  readonly fotoUrl?: string | null;
+
 }

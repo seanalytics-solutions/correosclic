@@ -11,6 +11,7 @@ const PROFILE_SELECT = {
   apellidoPaterno: true,
   apellidoMaterno: true,
   telefono: true,
+  fotoUrl: true, // NUEVO
   emailVerificado: true,
   createdAt: true,
 } as const;
@@ -39,6 +40,7 @@ export class UsersRepository {
       apellidoPaterno?: string;
       apellidoMaterno?: string | null;
       telefono?: string | null;
+      fotoUrl?: string | null; // NUEVO
     },
   ) {
     return this.prisma.usuario.update({

@@ -12,6 +12,7 @@ import { InvalidCurrentPasswordException } from '../../domain/exceptions/invalid
 import { PasswordNotSetException } from '../../domain/exceptions/password-not-set.exception';
 import { SamePasswordException } from '../../domain/exceptions/same-password.exception';
 import { UserNotFoundException } from '../../domain/exceptions/user-not-found.exception';
+import { InvalidPhotoUrlException } from '../../domain/exceptions/invalid-photo-url.exception'; // NUEVO
 
 @Injectable()
 export class UsersService {
@@ -36,11 +37,20 @@ export class UsersService {
     // Asegura que el usuario siga activo antes de editar
     await this.getMe(userId);
 
+    // NUEVO: solo se aceptan fotos subidas a nuestro almacenamiento (POST /api/storage/uploads)
+    if (dto.fotoUrl) {
+      const base = process.env.R2_PUBLIC_URL?.replace(/\/+$/, '');
+      if (!base || !dto.fotoUrl.startsWith(`${base}/`)) {
+        throw new InvalidPhotoUrlException();
+      }
+    }
+
     const user = await this.usersRepository.updateProfile(userId, {
       nombre: dto.nombre,
       apellidoPaterno: dto.apellidoPaterno,
       apellidoMaterno: dto.apellidoMaterno,
       telefono: dto.telefono,
+      fotoUrl: dto.fotoUrl, // NUEVO
     });
 
     return UserProfileDto.fromRecord(user);

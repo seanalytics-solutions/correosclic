@@ -8,6 +8,7 @@ export class UserProfileDto {
   apellidoPaterno!: string;
   apellidoMaterno!: string | null;
   telefono!: string | null;
+  fotoUrl!: string | null; // NUEVO
   emailVerificado!: boolean;
   createdAt!: Date;
 
@@ -19,6 +20,7 @@ export class UserProfileDto {
       apellidoPaterno: record.apellidoPaterno,
       apellidoMaterno: record.apellidoMaterno,
       telefono: record.telefono,
+      fotoUrl: record.fotoUrl, // NUEVO
       emailVerificado: record.emailVerificado,
       createdAt: record.createdAt,
     };
